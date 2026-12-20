@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Криптография · Тренажёр тестов</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192640;background:#f3f6fb;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1180px;margin:auto;padding:26px 22px 48px}
+header,section,.row,nav,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}
+.brand{display:flex;align-items:center;gap:13px}
+.badge{display:grid;place-items:center;font:700 19px/1 monospace;background:#354dd1;color:#fff;border-radius:13px;width:44px;height:44px}
+h1{font-size:clamp(22px,3vw,30px);letter-spacing:-0.8px;margin:0}
+button,article,aside,dialog,.upload-box{color:inherit;background:#fff;border:1px solid #d8dfec;border-radius:15px}
+button{font:600 14px/1.4 system-ui;padding:10px 14px;cursor:pointer;touch-action:manipulation;border-radius:11px;transition:border-color .15s,background .15s}
+button:disabled{opacity:.55;cursor:default}
+button:enabled:hover{border-color:#3753d7}
+.primary{background:#344ed0;color:#fff;border-color:#344ed0}
+.primary:enabled:hover{background:#283fb3}
+#sets{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:20px}
+#sets button{padding:11px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+#sets small{font-size:12px;font-weight:500;opacity:.82}
+#sets .on{background:#344ed0;color:#fff;border-color:#344ed0}
+.upload-box{margin-top:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f9fbff}
+.upload-box input[type=file]{font-size:14px}
+section{margin:18px 0;justify-content:space-between;gap:14px}
+nav{gap:4px;background:#e4e9f4;padding:4px;border-radius:14px}
+nav button{background:none;border:none;padding:9px 14px}
+nav .on{background:#fff;color:#2e48c4;box-shadow:0 2px 6px #182c5115}
+label,.meta,p{font-size:14px;color:#465674}
+input[type=checkbox]{margin:0;width:17px;height:17px;accent-color:#344ed0}
+.layout{display:grid;grid-template-columns:1fr 338px;gap:18px;align-items:start}
+article,aside{padding:24px;box-shadow:0 5px 22px #19244508}
+aside{padding:18px}
+article{overflow-wrap:anywhere}
+h2{font-size:clamp(18px,2vw,22px);line-height:1.38;margin:14px 0 22px}
+.opt{display:flex;gap:14px;text-align:left;align-items:center;font-size:15.5px;font-weight:450;width:100%;margin-top:10px;padding:13px}
+.opt b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#edf1fa;font-size:14px}
+.opt i{margin-left:auto;font-style:normal;font-weight:700}
+.good{color:#08603e;background:#e2f8ec;border-color:#62c59a}
+.bad{background:#ffedeb;color:#a52a27;border-color:#eda39f}
+.chosen{background:#e6edff;color:#2e45b3;border-color:#6d86f0}
+.note{margin-top:16px;padding:12px 14px;border-radius:12px;background:#f4f7fc;border:1px solid #dce3f0;color:#2b3a55;font-size:14px}
+.nav-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:14px 0}
+.grid button{padding:0;aspect-ratio:1;border-radius:9px;font-size:13px}
+.grid button.ans-good{background:#e2f8ec;border-color:#62c59a;color:#08603e}
+.grid button.ans-bad{background:#ffedeb;border-color:#eda39f;color:#a52a27}
+.grid button.ans-done{background:#e6edff;border-color:#6d86f0;color:#2e45b3}
+.current{outline:2px solid #354fd1;outline-offset:-2px}
+.full{width:100%;margin-top:9px}
+progress{width:100%;accent-color:#344ed0;height:12px}
+dialog{width:min(780px,95%);max-height:85vh;padding:0 20px 20px}
+dialog .row{position:sticky;top:0;background:#fff;padding:16px 0;z-index:2;border-bottom:1px solid #e6ebf5}
+dialog::backdrop{background:#15264477}
+.item{padding:14px 0;border-top:1px solid #dae0ef}
+.item:first-child{border-top:none}
+.item strong{display:block;color:#056744;margin-top:6px}
+.meta b{color:#344dbb}
+@media(max-width:1024px){#sets{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:890px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(10,1fr)}}
+@media(max-width:620px){main{padding:12px}article,aside{padding:15px}#sets{grid-template-columns:repeat(2,1fr)}nav{width:100%}nav button{flex:1;padding:9px 6px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="badge">К</div>
+      <h1>Криптография</h1>
+    </div>
+    <div class="row">
+      <button onclick="openKeys()">Все ответы</button>
+    </div>
+  </header>
+
+  <div id="sets" role="tablist" aria-label="Выбор набора вопросов"></div>
+
+  <div class="upload-box" id="uploadBox" hidden>
+    <div>
+      <b>Свой файл вопросов (JSON / TXT)</b>
+      <div class="meta">Формат JSON: массив <code>[{"q":"...","opts":["..."],"ans":0,"note":"..."}]</code> или TXT с блоками <code>Вопрос / A) / Ответ:</code>.</div>
+    </div>
+    <div class="row">
+      <input id="fileInput" type="file" accept=".json,.txt,application/json,text/plain">
+      <button onclick="downloadTemplate()">Скачать пример JSON</button>
+    </div>
+  </div>
+
+  <section>
+    <nav aria-label="Режим работы">
+      <button id="m0" class="on" onclick="setMode(0)">Тренировка</button>
+      <button id="m1" onclick="setMode(1)">Экзамен</button>
+      <button id="m2" onclick="setMode(2)">Заучивание</button>
+    </nav>
+    <div class="row">
+      <label><input id="qmix" type="checkbox" onchange="rebuildOrder()">Перемешивать вопросы</label>
+      <label><input id="amix" type="checkbox" onchange="rebuildOrder()">Перемешивать ответы</label>
+    </div>
+  </section>
+
+  <div class="layout">
+    <article aria-live="polite">
+      <div class="row meta">
+        <b id="qNum">Вопрос № 1</b>
+        <span id="qPos">1 из 1</span>
+      </div>
+      <h2 id="qText"></h2>
+      <div id="opts"></div>
+      <div id="note" class="note" hidden></div>
+      <div class="nav-actions">
+        <button id="prevBtn" onclick="step(-1)">← Назад</button>
+        <button id="finishBtn" onclick="finishExam()" hidden>Завершить экзамен</button>
+        <button id="nextBtn" class="primary" onclick="step(1)">Далее →</button>
+      </div>
+    </article>
+
+    <aside>
+      <div class="row"><b>Отвечено</b><span id="progText">0 / 0</span></div>
+      <progress id="progBar" max="1" value="0"></progress>
+      <p id="statsText">Верно: 0 · Ошибок: 0 · Осталось: 0</p>
+      <div class="grid" id="grid"></div>
+      <button class="full" onclick="resetSet()">Начать заново</button>
+    </aside>
+  </div>
+</main>
+
+<dialog id="keysDialog">
+  <div class="row">
+    <b id="keysTitle">Ответы</b>
+    <button onclick="document.getElementById('keysDialog').close()">Закрыть</button>
+  </div>
+  <div id="keysList"></div>
+</dialog>
+
+<script>
+const SETS = [
+  {
+    id: 'final_1_50',
+    title: 'Final Exam',
+    sub: '1–50',
+    questions: [
+      {q:'In the definition of perfect secrecy, what threat model is assumed?',opts:['The attacker can eavesdrop on a single ciphertext.','The attacker is able to interfere with the communication channel.','The attacker can eavesdrop on as many ciphertexts as it likes.','The attacker can carry out a chosen-plaintext attack.'],ans:0,note:'Совершенная секретность (OTP) рассматривает пассивный перехват одного шифротекста.'},
+      {q:'Let G be a function mapping n-bit inputs to 2n-bit outputs. Which of the following is true of the pseudo one-time pad encryption scheme based on G?',opts:['The scheme is computationally secret if G is a pseudorandom generator.','The key space of the scheme is at least as large as the message space.','The scheme is perfectly secret.','The scheme can be used securely to encrypt multiple messages using the same key.'],ans:0,note:'Если G — криптографически стойкий PRG, псевдо-OTP вычислительно секретен.'},
+      {q:'Consider a pseudo one-time pad encryption scheme Π constructed using some function G. Which of the following did our proof of security for the pseudo one-time pad show?',opts:['If G is a pseudorandom generator, then Π is computationally secret.','Π is always perfectly secret, for any G.','Π is always computationally secret, for any G.','If G is a pseudorandom generator, then Π is perfectly secret.'],ans:0},
+      {q:'Which of the following is an example of a message authentication code used widely in practice?',opts:['HMAC','CBC-mode encryption.','SHA-1.','AES.'],ans:0},
+      {q:'Which of the following is the multiplicative inverse of 10 modulo 15?',opts:['There is none, since gcd(10, 15) ≠ 1','5','1','10'],ans:0},
+      {q:'Which of the following is a drawback of the private-key setting that is NOT addressed by the public-key setting?',opts:['The communicating parties need the ability to generate random bits.','The communicating parties need to have some prior relationship.','Users must manage and securely store keys for every other party with whom they wish to communicate securely.','The communicating parties need to share some secret information in advance.'],ans:0},
+      {q:'Which of the following BEST describes the security offered by the Diffie-Hellman key-exchange protocol (assuming the DDH problem is hard)?',opts:['An attacker eavesdropping on an execution of the protocol cannot distinguish the key shared by the parties from a uniform key','An attacker eavesdropping on an execution of the protocol does not know whether the parties have shared a key or not.','An attacker is unable to impersonate either party taking part in the protocol.','An attacker eavesdropping on an execution of the protocol cannot compute the key shared by the parties.'],ans:0},
+      {q:'Assume the Diffie-Hellman protocol is run by two parties in the subgroup of ℤ*₂₃ generated by 2. (This subgroup has order 11.) If the first party chooses private exponent 3 and the second chooses private exponent 10, which of the following characterizes the execution of the protocol in this case?',opts:['The first party sends 8, the second party sends 12, and they share the key 3.','The first party sends 8, the second party sends 1, and they share the key 1.','The first party sends 3, the second party sends 10, and they share the key 11.','The first party sends 8, the second party sends 12, and they share the key 20.'],ans:0},
+      {q:'In which of the following scenarios is public-key encryption a better choice than private-key encryption?',opts:['A user wants to send his credit-card number to a merchant on the web.','Two police officers want to set up their communication devices to communicate securely before heading out to an operation.','A user wants to encrypt the contents of her hard drive.','A general wants to communicate securely with a lieutenant'],ans:0},
+      {q:'Which of the following would NOT be a secure way for a receiver to distribute her key for a public-key encryption scheme? (Assume a passive, eavesdropping attacker here.)',opts:['Post the private key on one\'s webpage.','Post the public key on one\'s webpage.','Email the public key to the other party upon request.','Put the public key into a public directory.'],ans:0},
+      {q:'Which of the following is true in the public-key setting, but NOT true in the private-key setting?',opts:['(Under standard assumptions) there exist schemes that are CPA-secure, but are not CCA-secure.','Allowing the attacker to have access to an encryption oracle makes no difference when defining security.','It is possible to achieve perfect secrecy.','A deterministic encryption scheme cannot be CPA-secure.'],ans:0},
+      {q:'Assume for the purposes of this question a public-key encryption scheme for which the time to encrypt a 128-bit message is 100 times slower than the time to compute one AES evaluation. Which of the following is true if we want to encrypt a 100MB message M?',opts:['If hybrid encryption is used, then public-key encryption of M will take roughly the same time as private-key encryption of M.','Public-key encryption of M is not possible with the given scheme, since the scheme only supports 128-bit messages.','Public-key encryption of M using the given scheme is inherently going to be 100 times slower than private-key encryption of M.','Public-key encryption of M using the given scheme is going to be only about 10 times slower than private-key encryption of M, because for secure private-key encryption AES would have to be used in a chaining mode of operation.'],ans:0},
+      {q:'The Federal Government wants to be able to issue advisories to the general public while ensuring that no one will be able to tamper with their messages or spoof a fake advisory. Which of the following is the best cryptographic approach to address this problem?',opts:['Use a digital signature scheme, with the public key known to everyone, to sign each advisory when it is released.','Use multiple message authentication codes, with each member of the public being given a unique key, and generate one tag per key each time an advisory is released.','Use a message authentication code, with the key known to everyone, to generate a tag for each advisory when it is released.','Use a public-key encryption scheme, with the public key known to everyone, and decrypt each advisory when it is released.'],ans:0},
+      {q:'The president and vice president of a company want to communicate while ensuring integrity of their communication. Which of the following is the best cryptographic approach to address this problem?',opts:['Use a message authentication code, with the key shared between them, and generate a tag for each message they send.','Use a message authentication code, with the key made public, and generate a tag for each message they send.','Use a CPA-secure private-key encryption scheme, with the key shared between them, and encrypt each message they send.','Use a digital signature scheme, with the public key known to everyone, and sign each message they send.'],ans:0},
+      {q:'Assume for the purposes of this question a digital signature scheme for which the time to sign a 256-bit message is 100 times slower than the time to evaluate SHA-256 on a 512-bit input. Which of the following is true if we want to sign a 500MB message M?',opts:['If the hash-and-sign approach is used, then signing M will take roughly the same time as hashing M.','We can securely sign M by breaking it into 256-bit chunks, and signing each chunk.','Signing M using the given scheme is not possible, since it only supports 256-bit messages.','We can sign M by simply hashing it, and avoid using the digital signature scheme altogether.'],ans:0},
+      {q:'Assume the "plain" RSA signature scheme, with public key (N = 55, e = 3). Which of the following verifies correctly as the signature on the message m = 17?',opts:['8','4','7','43'],ans:0,note:'8^3 = 512 ≡ 17 (mod 55).'},
+      {q:'What is the most appropriate cryptographic primitive to use if a company wants to distribute authenticated software updates to its customers?',opts:['Digital signature scheme.','Public-key encryption scheme.','Message authentication code.','Pseudorandom function/block cipher.'],ans:0},
+      {q:'What is the most appropriate cryptographic primitive to use if an individual wants to ensure confidentiality of the files stored on her hard drive?',opts:['Private-key encryption.','Public-key encryption.','Message authentication code.','Pseudorandom function/block cipher.'],ans:0},
+      {q:'What is a main limitation of a perfectly secret encryption scheme?',opts:['The key must be at least as long as the message','The key can be shorter than the message','Encryption must be deterministic','The key can be reused indefinitely'],ans:0},
+      {q:'What is the second limitation of perfect secrecy?',opts:['A key can be securely used to encrypt only one message','A key can encrypt unlimited messages','The key must change after each bit','The key does not affect security'],ans:0}
+    ]
+  },
+  {
+    id: 'final_51_100',
+    title: 'Final Exam',
+    sub: '51–100',
+    questions: [
+      {q:'Which approach allows a short key to encrypt long messages?',opts:['Pseudo One-Time Pad','Caesar cipher','Hash functions','Huffman coding'],ans:0},
+      {q:'Why cannot the pseudo one-time pad securely encrypt multiple messages?',opts:['Reusing the same key for multiple messages enables attacks','The pseudorandom generator is too slow','Encryption becomes impossible','The key becomes longer'],ans:0},
+      {q:'What does the security goal describe in a cryptographic definition?',opts:['What security property must be achieved or what the attacker must not learn','How the key is generated','How the encryption algorithm works','How messages are transmitted'],ans:0},
+      {q:'What does the threat model describe?',opts:['The capabilities of the attacker','The key size','The algorithm speed','The message length'],ans:0},
+      {q:'What is the main idea of multiple-message secrecy?',opts:['The attacker observes several encrypted messages','Only one message is transmitted','The key is used only once','Messages are not encrypted'],ans:0},
+      {q:'What does CPA-security mean?',opts:['Security against Chosen Plaintext Attacks','Security against brute-force attacks','Security against timing attacks','Security against memory attacks'],ans:0},
+      {q:'What is the attacker allowed to do in the CPA model?',opts:['Request encryption of messages of their choice','Obtain the secret key','Modify the key','Control the key generation algorithm'],ans:0},
+      {q:'Why can deterministic encryption never be CPA-secure?',opts:['The same plaintext always produces the same ciphertext','It is too slow','It requires longer keys','It cannot be implemented'],ans:0},
+      {q:'Which encryption scheme is trivially malleable?',opts:['One-Time Pad','AES-GCM','RSA-OAEP','ChaCha20-Poly1305'],ans:0},
+      {q:'What additional capability does a CCA attacker have compared to a CPA attacker?',opts:['Access to a decryption oracle','Access to the secret key','Control over the encryption algorithm','Control over network routing'],ans:0},
+      {q:'What is the recommended approach to combine encryption and authentication?',opts:['Encrypt-then-Authenticate','Authenticate-then-Encrypt','Encrypt-and-Authenticate independently','Hash-then-Encrypt'],ans:0},
+      {q:'In the Encrypt-then-Authenticate approach, what is authenticated?',opts:['The ciphertext','The plaintext','The encryption key','The MAC key'],ans:0},
+      {q:'When does the receiver decrypt the ciphertext?',opts:['Only if tag verification succeeds','Before verification','Only if the attacker modifies the message','Always decrypt first'],ans:0}
+    ]
+  },
+  {
+    id: 'platonus_1',
+    title: 'Platonus',
+    sub: 'Часть 1',
+    questions: [
+      {q:'Can modular arithmetic operations be computed efficiently?',opts:['Yes, modular addition, subtraction, and multiplication are efficient','No, they require exponential time','Only modular addition is efficient','Only modular multiplication is efficient'],ans:0},
+      {q:'What is the goal when combining encryption and message authentication?',opts:['Achieve both secrecy and integrity simultaneously','Increase key length','Simplify encryption','Reduce message size'],ans:0},
+      {q:'What is the best known factoring algorithm today?',opts:['General Number Field Sieve','Newton method','Pollard rho','Euclidean algorithm'],ans:0},
+      {q:'What security property results from authenticated encryption combined with CPA security?',opts:['Chosen-Ciphertext Security (CCA-security)','Perfect secrecy','Key secrecy','Deterministic security'],ans:0},
+      {q:'What does existential unforgeability mean?',opts:['The attacker cannot produce a valid tag for a new message','The attacker cannot modify messages','The attacker cannot observe communication','The attacker cannot see ciphertext'],ans:0},
+      {q:'What is a hash function?',opts:['An algorithm that computes a numerical value representing a file or message','A symmetric encryption algorithm','A firewall configuration','A routing protocol'],ans:0},
+      {q:'What is Public Key Infrastructure (PKI)?',opts:['A framework of technologies and processes used to manage digital keys and certificates','A hardware-based security device','Asymmetric encryption protocol','A password authentication method'],ans:0},
+      {q:'Which secure transport protocols are mentioned as being used by HTTPS?',opts:['SSL and TLS','SSH and FTP','Ethernet and Optical','TCP and UDP'],ans:0}
+    ]
+  },
+  {
+    id: 'platonus_2',
+    title: 'Platonus',
+    sub: 'Часть 2',
+    questions: [
+      {q:'What is a replay attack?',opts:['Resending a previously valid message and tag','Deleting messages','Guessing the key','Modifying ciphertext bits'],ans:0},
+      {q:'Why are prime-order groups preferred in cryptography?',opts:['Discrete log problems are harder in prime-order groups','They require fewer bits','They remove inverses','They remove modular arithmetic'],ans:0},
+      {q:'What is the significance of key stretching in cryptography?',opts:['Enhances password security by making it computationally expensive to brute-force.','It involves compressing data to save storage space.','Increases the randomness of symmetric keys.','Reduces the key size to improve system performance.'],ans:0},
+      {q:'What are the three main components that work together in a blockchain?',opts:['Blocks, nodes, and consensus protocols','Blocks, routers, firewalls','Hashes, passwords, and MAC addresses','Keys, certificates, and VPNs'],ans:0},
+      {q:'When does the attacker succeed in the Forge experiment?',opts:['When it produces a valid tag for a message not previously queried','When it blocks communication','When it learns the key','When it encrypts a message'],ans:0},
+      {q:'Which of the following is the correct order of OSI layers from 1 to 7?',opts:['Physical, Data Link, Network, Transport, Session, Presentation, Application','Application, Presentation, Session, Transport, Network, Data Link, Physical','Physical, Network, Data Link, Transport, Application, Session, Presentation','Network, Transport, Session, Application, Data Link, Physical, Presentation'],ans:0}
+    ]
+  },
+  {
+    id: 'coursera_notes',
+    title: 'Конспект',
+    sub: 'Coursera Q&A',
+    questions: [
+      {q:'What is the key space of a Vigenère cipher with key length from 8 to 12?',opts:['26^8 + 26^9 + 26^10 + 26^11 + 26^12','26^12','12!','5 * 26^8'],ans:0},
+      {q:'What is a salt in password hashing?',opts:['Случайное уникальное значение, добавляемое к паролю перед хешированием','Фиксированный префикс сервера','Открытый ключ пользователя','Контрольная сумма файла'],ans:0},
+      {q:'Why is key reuse dangerous in a one-time pad?',opts:['Повторное использование ключа раскрывает XOR двух сообщений','Ключ автоматически сбрасывается','Снижается скорость шифрования','Падает размер блока'],ans:0},
+      {q:'Which cryptographic approach is considered post-quantum?',opts:['Lattice-based cryptography','Plain RSA-2048','ECDSA P-256','Diffie-Hellman mod p'],ans:0}
+    ]
+  },
+  {
+    id: 'custom_file',
+    title: 'Свой файл',
+    sub: 'JSON / TXT',
+    questions: [
+      {q:'Загрузите свой JSON- или TXT-файл выше, чтобы заменить этот набор вопросов.',opts:['Понял, загружу файл','Использовать демо-вопрос'],ans:0,note:'Поддерживаются локальные файлы JSON и TXT без отправки на сервер.'}
+    ]
+  }
+];
+
+const STORAGE_KEY = 'crypto_quiz_state_v1';
+let state = loadState();
+let order = [];
+let optionMaps = [];
+
+function loadState(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (raw && typeof raw === 'object') return raw;
+  } catch(e){}
+  return {
+    setIdx: 0,
+    mode: 0,
+    qmix: false,
+    amix: false,
+    current: 0,
+    answers: {}, // setId -> { qIdx: { chosenOptIdx, isCorrect } }
+    customQuestions: null
+  };
+}
+
+function saveState(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+}
+
+function activeQuestions(){
+  if (state.setIdx === 5 && Array.isArray(state.customQuestions) && state.customQuestions.length){
+    return state.customQuestions;
+  }
+  return SETS[state.setIdx].questions;
+}
+
+function renderSets(){
+  const wrap = document.getElementById('sets');
+  wrap.innerHTML = '';
+  SETS.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = i === state.setIdx ? 'on' : '';
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', i === state.setIdx ? 'true' : 'false');
+    const count = (i === 5 && state.customQuestions?.length) ? `${state.customQuestions.length} вопр.` : s.sub;
+    btn.innerHTML = `<span>${s.title}</span><small>${count}</small>`;
+    btn.onclick = () => selectSet(i);
+    wrap.appendChild(btn);
+  });
+  document.getElementById('uploadBox').hidden = state.setIdx !== 5;
+}
+
+function selectSet(i){
+  state.setIdx = i;
+  state.current = 0;
+  saveState();
+  renderSets();
+  rebuildOrder();
+}
+
+function setMode(m){
+  state.mode = m;
+  [0,1,2].forEach(i => document.getElementById('m'+i).classList.toggle('on', i === m));
+  saveState();
+  renderQuestion();
+  renderSidebar();
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function rebuildOrder(){
+  state.qmix = document.getElementById('qmix').checked;
+  state.amix = document.getElementById('amix').checked;
+  const qs = activeQuestions();
+  order = qs.map((_, idx) => idx);
+  if (state.qmix) order = shuffle(order);
+  optionMaps = qs.map(q => {
+    const map = q.opts.map((_, i) => i);
+    return state.amix ? shuffle(map) : map;
+  });
+  state.current = Math.min(state.current, Math.max(0, qs.length - 1));
+  saveState();
+  renderQuestion();
+  renderSidebar();
+}
+
+function getSetAnswers(){
+  const id = SETS[state.setIdx].id;
+  if (!state.answers[id]) state.answers[id] = {};
+  return state.answers[id];
+}
+
+function pick(origQIdx, origOptIdx){
+  const qs = activeQuestions();
+  const q = qs[origQIdx];
+  const ansMap = getSetAnswers();
+  const isCorrect = origOptIdx === q.ans;
+  ansMap[origQIdx] = { chosen: origOptIdx, correct: isCorrect };
+  saveState();
+  renderQuestion();
+  renderSidebar();
+}
+
+function renderQuestion(){
+  const qs = activeQuestions();
+  const total = qs.length;
+  const pos = Math.min(state.current, Math.max(0, total - 1));
+  const origQIdx = order[pos] ?? 0;
+  const q = qs[origQIdx];
+  const ansMap = getSetAnswers();
+  const record = ansMap[origQIdx];
+  const letters = ['A','B','C','D','E','F'];
+
+  document.getElementById('qNum').textContent = `Вопрос № ${origQIdx + 1}`;
+  document.getElementById('qPos').textContent = `${pos + 1} из ${total}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const optsEl = document.getElementById('opts');
+  optsEl.innerHTML = '';
+  const map = optionMaps[origQIdx] || q.opts.map((_, i) => i);
+
+  map.forEach((origOptIdx, slot) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    let mark = '';
+    if (state.mode === 2){
+      if (origOptIdx === q.ans){ btn.classList.add('good'); mark = '✓'; }
+    } else if (state.mode === 0 && record){
+      if (origOptIdx === q.ans){ btn.classList.add('good'); mark = '✓'; }
+      else if (origOptIdx === record.chosen){ btn.classList.add('bad'); mark = '✕'; }
+    } else if (state.mode === 1 && record && record.chosen === origOptIdx){
+      btn.classList.add('chosen'); mark = '•';
+    }
+    btn.innerHTML = `<b>${letters[slot] || slot+1}</b><span>${q.opts[origOptIdx]}</span><i>${mark}</i>`;
+    btn.onclick = () => pick(origQIdx, origOptIdx);
+    optsEl.appendChild(btn);
+  });
+
+  const noteEl = document.getElementById('note');
+  if (q.note && (state.mode === 2 || (state.mode === 0 && record))){
+    noteEl.textContent = q.note;
+    noteEl.hidden = false;
+  } else {
+    noteEl.hidden = true;
+  }
+
+  document.getElementById('prevBtn').disabled = pos === 0;
+  document.getElementById('nextBtn').disabled = pos >= total - 1;
+  document.getElementById('finishBtn').hidden = state.mode !== 1;
+}
+
+function renderSidebar(){
+  const qs = activeQuestions();
+  const total = qs.length;
+  const ansMap = getSetAnswers();
+  let answered = 0, good = 0, bad = 0;
+
+  Object.values(ansMap).forEach(r => {
+    if (!r) return;
+    answered++;
+    if (r.correct) good++; else bad++;
+  });
+
+  document.getElementById('progText').textContent = `${answered} / ${total}`;
+  const bar = document.getElementById('progBar');
+  bar.max = Math.max(1, total);
+  bar.value = answered;
+  document.getElementById('statsText').textContent =
+    state.mode === 1
+      ? `Отмечено: ${answered} · Осталось: ${Math.max(0, total - answered)}`
+      : `Верно: ${good} · Ошибок: ${bad} · Осталось: ${Math.max(0, total - answered)}`;
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  order.forEach((origQIdx, pos) => {
+    const b = document.createElement('button');
+    b.textContent = String(pos + 1);
+    if (pos === state.current) b.classList.add('current');
+    const r = ansMap[origQIdx];
+    if (r){
+      if (state.mode === 1) b.classList.add('ans-done');
+      else b.classList.add(r.correct ? 'ans-good' : 'ans-bad');
+    }
+    b.onclick = () => { state.current = pos; saveState(); renderQuestion(); renderSidebar(); };
+    grid.appendChild(b);
+  });
+}
+
+function step(delta){
+  const total = activeQuestions().length;
+  state.current = Math.max(0, Math.min(total - 1, state.current + delta));
+  saveState();
+  renderQuestion();
+  renderSidebar();
+}
+
+function finishExam(){
+  const qs = activeQuestions();
+  const ansMap = getSetAnswers();
+  let good = 0, answered = 0;
+  qs.forEach((q, idx) => {
+    const r = ansMap[idx];
+    if (r){ answered++; if (r.correct) good++; }
+  });
+  alert(`Результат экзамена: ${good} из ${qs.length} (отвечено ${answered}).`);
+}
+
+function resetSet(){
+  const id = SETS[state.setIdx].id;
+  delete state.answers[id];
+  state.current = 0;
+  saveState();
+  rebuildOrder();
+}
+
+function openKeys(){
+  const qs = activeQuestions();
+  const s = SETS[state.setIdx];
+  document.getElementById('keysTitle').textContent = `Ответы · ${s.title} (${s.sub})`;
+  const list = document.getElementById('keysList');
+  list.innerHTML = qs.map((q, i) => `
+    <div class="item">
+      <div><b>${i + 1}.</b> ${q.q}</div>
+      <strong>Правильный ответ: ${q.opts[q.ans] ?? ''}</strong>
+      ${q.note ? `<div class="meta">${q.note}</div>` : ''}
+    </div>
+  `).join('');
+  document.getElementById('keysDialog').showModal();
+}
+
+function parseTxtQuestions(text){
+  const blocks = text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+  const out = [];
+  for (const b of blocks){
+    const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) continue;
+    const q = lines[0];
+    const opts = [];
+    let ans = 0;
+    for (const l of lines.slice(1)){
+      const ansMatch = l.match(/^(?:ответ|ans)\s*[:\-]\s*([A-Da-d1-4])/i);
+      if (ansMatch){
+        const token = ansMatch[1].toUpperCase();
+        ans = 'ABCD'.includes(token) ? 'ABCD'.indexOf(token) : Math.max(0, Number(token) - 1);
+      } else {
+        opts.push(l.replace(/^[A-Da-d1-4][\).\]]\s*/, ''));
+      }
+    }
+    if (opts.length) out.push({ q, opts, ans });
+  }
+  return out;
+}
+
+document.getElementById('fileInput').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const text = await file.text();
+  let parsed = [];
+  try {
+    const json = JSON.parse(text);
+    if (Array.isArray(json)) parsed = json;
+  } catch(_) {
+    parsed = parseTxtQuestions(text);
+  }
+  if (!parsed.length){
+    alert('Не удалось распознать вопросы в файле.');
+    return;
+  }
+  state.customQuestions = parsed.map(item => ({
+    q: String(item.q || item.question || ''),
+    opts: Array.isArray(item.opts) ? item.opts.map(String) : ['Да','Нет'],
+    ans: Number.isInteger(item.ans) ? item.ans : 0,
+    note: item.note ? String(item.note) : ''
+  }));
+  state.answers['custom_file'] = {};
+  state.current = 0;
+  saveState();
+  renderSets();
+  rebuildOrder();
+});
+
+function downloadTemplate(){
+  const sample = [
+    { q: 'Пример вопроса по криптографии?', opts: ['Вариант A', 'Вариант B', 'Вариант C'], ans: 0, note: 'Пояснение' }
+  ];
+  const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'questions_template.json';
+  a.click();
+}
+
+// Init
+document.getElementById('qmix').checked = Boolean(state.qmix);
+document.getElementById('amix').checked = Boolean(state.amix);
+[0,1,2].forEach(i => document.getElementById('m'+i).classList.toggle('on', i === state.mode));
+renderSets();
+rebuildOrder();
+</script>
+</body>
+</html>
