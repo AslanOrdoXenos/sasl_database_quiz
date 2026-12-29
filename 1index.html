@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Базы данных · тест и SQL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192640;background:#f3f6fb;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:28px 22px}
+header,section,.row,nav,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,section,.row{justify-content:space-between}
+h1{font-size:clamp(22px,3vw,31px);letter-spacing:-1px;margin:0}
+h1:before{content:'DB';display:inline-grid;place-items:center;font:bold 17px monospace;background:#354dd1;color:#fff;border-radius:13px;width:44px;height:44px;margin-right:13px;vertical-align:middle}
+button,article,aside,dialog,textarea{color:inherit;background:#fff;border:1px solid #d8dfec;border-radius:15px}
+button{font:600 15px/1.45 system-ui;padding:11px 15px;cursor:pointer;touch-action:manipulation;border-radius:11px}
+button:disabled{cursor:default;opacity:.45}button:enabled:hover{border-color:#3753d7}
+section{margin:22px 0;gap:14px}
+nav{gap:4px;background:#e4e9f4;padding:4px;border-radius:14px}
+nav button{background:none;border:none;padding:9px 13px}nav .on{background:#fff;color:#2e48c4;box-shadow:0 2px 6px #182c5115}
+label,.meta,p{font-size:14px;color:#465674}input{margin:0;width:17px;height:17px;accent-color:#344ed0}
+.layout{display:grid;grid-template-columns:1fr 338px;gap:18px;align-items:start}
+article,aside{padding:24px;box-shadow:0 5px 22px #19244506}aside{padding:18px}
+article{scroll-margin:8px;overflow-wrap:anywhere}
+h2{font-size:clamp(19px,2vw,23px);line-height:1.35;margin:17px 0 23px;white-space:pre-line}
+.opt{display:flex;gap:14px;text-align:left;align-items:center;font-size:16px;font-weight:450;width:100%;margin-top:10px;padding:13px}
+.opt b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#edf1fa;font-size:14px}
+.opt i{margin-left:auto;font-style:normal}
+.good{color:#08603e;background:#e2f8ec;border-color:#62c59a}
+.bad{background:#ffedeb;color:#a52a27;border-color:#eda39f}
+.chosen{background:#e6edff;color:#2e45b3}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0}
+.grid button{padding:0;aspect-ratio:1;border-radius:9px;font-size:14px}
+.current{outline:2px solid #354fd1;outline-offset:-2px}
+.full{width:100%;margin-top:9px}.primary{background:#344ed0;color:#fff}
+progress{width:100%;accent-color:#344ed0;height:13px}
+dialog{width:min(760px,95%);max-height:85vh;padding:0 20px}
+dialog .row{position:sticky;top:0;background:#fff;padding:15px 0}dialog::backdrop{background:#15264477}
+.item{padding:15px 0;border-top:1px solid #dae0ef}strong{display:block;color:#056744;margin-top:7px}.meta b{color:#344dbb}
+.nav2{display:flex;gap:10px;margin-top:20px}.nav2 button{flex:1}
+.done{background:#eef2ff;border:1px solid #b9c5f5;border-radius:15px;padding:18px 20px;margin-bottom:18px}
+textarea{width:100%;min-height:130px;padding:12px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:8px}
+pre{background:#121b2e;color:#e6eefc;padding:14px;border-radius:12px;overflow:auto;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:12px 0 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;background:#edf1fa;color:#2e48c4;padding:3px 9px;border-radius:999px}
+.blocks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.blocks button{padding:6px 11px;font-size:13px}.blocks .on{background:#192640;color:#fff;border-color:#192640}
+@media(max-width:890px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(10,1fr)}}
+@media(max-width:620px){main{padding:12px}article,aside{padding:15px}h1:before{display:none}nav{width:100%}nav button{padding:9px 2px;font-size:14px;flex:1}}
+</style></head><body><main>
+<header><h1>Базы данных</h1><button id="keysBtn">Все ответы</button></header>
+<section>
+  <nav id="sectionNav">
+    <button class="on" data-sec="quiz">1. Тест</button>
+    <button data-sec="sql">2. Письменная практика SQL</button>
+  </nav>
+  <div class="row" id="quizOpts">
+    <label><input id="qmix" type="checkbox">Перемешивать вопросы</label>
+    <label><input id="amix" type="checkbox">Перемешивать ответы</label>
+  </div>
+</section>
+<div class="layout">
+  <article id="art" aria-live="polite"></article>
+  <aside id="side"></aside>
+</div>
+</main>
+<dialog id="dlg"><div class="row"><b id="dlgTitle">Шпаргалка ответов</b><button id="dlgClose">Закрыть</button></div><div id="list"></div></dialog>
+<script>
+const MCQ = [{"q": "What does SQL stand for?", "o": ["Standard Query Language", "Structured Query Language", "Strict Query Language", "Strong Query Language"], "a": 1}, {"q": "Who proposed the relational model?", "o": ["Bill Gates", "E.F. Codd", "Charles Babbage", "Herman Hollerith"], "a": 1}, {"q": "Which of the following is considered as DBMS?", "o": ["PostgreSQL, MS Excel, Oracle, MS SQL Server", "PostgreSQL, Access, Oracle, MS Excel", "PostgreSQL, Access, Oracle, MS Word", "PostgreSQL, Access, Oracle, MySQL"], "a": 3}, {"q": "Which of the following language is used to specify database structure?", "o": ["Data Development Language", "Data Management Language", "Data Definition Language", "Data Manipulation Language"], "a": 2}, {"q": "Which of the following is not a DDL statement?", "o": ["CREATE", "INSERT", "ALTER", "DROP"], "a": 1}, {"q": "The SQL DROP TABLE clause is used to ...", "o": ["delete a row from the table", "delete a table from the database", "delete a column from the database", "delete a relationship from the database"], "a": 1}, {"q": "Which of the following SQL statements can be used to create a relational table?", "o": ["INSERT INTO", "ADD TABLE", "APPEND TABLE", "CREATE TABLE"], "a": 3}, {"q": "Which of the following is a valid SQL type?", "o": ["only varchar, int, date", "varchar, int, date, time", "only varchar, int", "only varchar, int, time"], "a": 1}, {"q": "A primary key for an entity is", "o": ["A relationship", "Any attribute", "A tuple", "A unique attribute"], "a": 3}, {"q": "Keys composed of more than one single attributes are called", "o": ["Primary key", "Secondary key", "Composite / candidate key", "Foreign key"], "a": 2}, {"q": "Can a Foreign key be duplicate?", "o": ["Yes", "No"], "a": 0}, {"q": "Can a Foreign key be NULL?", "o": ["Yes", "No"], "a": 0}, {"q": "Is it possible to insert an FK value that doesn't exist in the PK column of the referenced table?", "o": ["Yes, possible", "No, impossible"], "a": 1}, {"q": "What SQL structure is used to limit column values of a table?", "o": ["CHECK constraint", "VALUE constraint", "COLUMN constraint", "LIMIT constraint"], "a": 0}, {"q": "Determine the primary key by description of the table: Groups (group_id, name, tutor_id)", "o": ["group_id", "tutor_id", "name", "none of the given"], "a": 0}, {"q": "In an ER diagram by Chen's notation attributes are represented by", "o": ["Rhombus", "Rectangle", "Triangle", "Ellipse / Oval"], "a": 3}, {"q": "Choose the right order of the database design phases", "o": ["Subject area analysis, Conceptual Design, Logical Design, Physical Design", "Conceptual Design, Logical Design, Physical Design, DBMS Selection", "Conceptual Design, Logical Design, Physical Design, Queries Implementation", "Subject area analysis, Logical Design, Conceptual Design, Physical Design"], "a": 0}, {"q": "Choose property(ies) of good relational schemas: 1. Elimination of data redundancy to avoid update anomalies; 2. Grouping as many attributes as possible into one main table; 3. Use of null values in tuples", "o": ["1, 2, 3", "1", "1, 2", "2, 3"], "a": 1}, {"q": "A table that satisfies 2NF", "o": ["Always satisfies 3NF", "May violate 1NF", "Always satisfies 1NF", "None of the given"], "a": 2}, {"q": "Third normal form is based on the concept of ...", "o": ["Primary dependency", "Foreign dependency", "Partial dependency", "Transitive dependency"], "a": 3}, {"q": "X -> Y is a partial dependency in a relation R, if there is _____ attribute A that can be _____ X and the dependency still holds.", "o": ["at least one, added to", "at least one, removed from", "some, removed from", "some, added to"], "a": 1}, {"q": "A child entity is", "o": ["on the \"one\" side of one-to-many relationship", "on the right side of many-to-many relationship", "on the left side of many-to-many relationship", "on the \"many\" side of one-to-many relationship"], "a": 3}, {"q": "A faculty might include several departments, and a department belongs to one faculty. Identify a child entity within the relationship between FACULTIES and DEPARTMENTS entities:", "o": ["DEPARTMENTS", "FACULTIES", "both FACULTIES and DEPARTMENTS entities", "associative entity between FACULTIES and DEPARTMENTS"], "a": 0}, {"q": "A faculty might include several departments, and a department belongs to one faculty. Identify a table with a Foreign Key(s) for the relationship between FACULTIES and DEPARTMENTS.", "o": ["DEPARTMENTS", "in both FACULTIES and DEPARTMENTS tables", "associative table between FACULTIES and DEPARTMENTS tables", "FACULTIES"], "a": 0}, {"q": "There is a bank with several departments (IT, finance, HR). Employees belong to one department. Identify a table with a Foreign Key(s) for Departments and Employees.", "o": ["Employees", "Departments", "associative table between Departments and Employees tables", "in the Departments table or in the Employees table - both options are correct"], "a": 0}, {"q": "There is a bank with several departments (IT, finance, HR). Employees belong to one department. What type of relationship is between department and employees?", "o": ["one-to-many", "one-to-one", "many-to-many"], "a": 0}, {"q": "Customers can have one/several accounts (savings, salary). Identify a table with a Foreign Key(s) for Customers and Accounts.", "o": ["Accounts", "Customers", "in the Customers table or in the Accounts table - both options are correct", "associative table between Customers and Accounts tables"], "a": 0}, {"q": "Customers can have one/several accounts. Determine the type of relationship between customers and accounts?", "o": ["one-to-one (1-to-1)", "one-to-many (1-to-M)", "many-to-many (M-to-M)"], "a": 1}, {"q": "Bank serves customers on various issues/procedures; a client can use many procedures. Determine the type of relationship between customers and procedures?", "o": ["many-to-many", "one-to-one", "one-to-many", "many-to-one"], "a": 0}, {"q": "Appointment of patients by doctors of different specialties; patients can visit various doctors. Relationship between patients and doctors?", "o": ["one-to-many", "one-to-one", "many-to-many"], "a": 2}, {"q": "Events(event_id(PK), event_name) Schedule(sch_id(PK), time, day_of_week, event_id(FK)). Type of relationship between events and schedule?", "o": ["one-to-one", "many-to-many", "one-to-many"], "a": 2}, {"q": "For one instance of entity A, there exists one or many instances of entity B; for one instance of B, there exists one instance of A.", "o": ["one-to-many", "one-to-one", "many-to-many"], "a": 0}, {"q": "One instance of entity A can be associated with one instance of entity B, and vice versa.", "o": ["one-to-one", "one-to-many", "many-to-many"], "a": 0}, {"q": "A teacher teaches one or more subjects, each taught by one or more teachers. Identify the relationship between Teachers and Subjects.", "o": ["(teachers)-to-many (subjects)", "(subjects)-to-many (teachers)", "(teachers)-to-one (subjects)", "many-to-many (teachers and subjects)"], "a": 3}, {"q": "A teacher may be assigned with exactly one position; a position must be assigned to one or more teachers. Relationship between TEACHERS and POSITIONS?", "o": ["one (teachers)-to-many (positions)", "one (teachers)-to-one (positions)", "one (positions)-to-many (teachers)", "many (teachers)-to-many (positions)"], "a": 2}, {"q": "One course can be taught by many teachers, and one teacher can teach many courses.", "o": ["None of the given", "M-to-M", "1-to-1", "1-to-M"], "a": 1}, {"q": "Repair company: specialists handle various orders; one order relates to only one specialist. Relationship between specialists and orders?", "o": ["many-to-many", "one-to-one", "one-to-many"], "a": 2}, {"q": "Doctors prescribe several appointments for one patient; one appointment focuses on one patient. Table with Foreign Key(s)?", "o": ["Appointments", "Patients", "in Appointments or Patients - both correct", "associative table between Appointments and Patients"], "a": 0}, {"q": "SUBJECTS and ASSIGNMENTS: several assignments per subject; one assignment can be associated with many subjects.", "o": ["many (subjects)-to-many (assignments)", "one (subjects)-to-many (assignments)", "one (subjects)-to-one (assignments)", "one (assignments)-to-many (subjects)"], "a": 0}, {"q": "An assignment is associated with one subject; one subject might have several assignments. Table with Foreign Key(s)?", "o": ["ASSIGNMENTS", "associative table between SUBJECTS and ASSIGNMENTS", "SUBJECTS and ASSIGNMENTS", "SUBJECTS"], "a": 0}, {"q": "TEACHERS and GROUPS: many-to-many relationship. Table with Foreign Key(s)?", "o": ["associative table between TEACHERS and GROUPS tables", "in TEACHERS or GROUPS - both correct", "GROUPS", "TEACHERS"], "a": 0}, {"q": "Clubs and Students: any student can be a member of one or more clubs. Table with Foreign Key(s)?", "o": ["associative table between Clubs and Students tables", "in Clubs or Students - both correct", "Clubs", "Students"], "a": 0}, {"q": "One student has only one reader's card, and one reader's card belongs to only one student.", "o": ["1-to-M", "1-to-1", "None of the given", "M-to-M"], "a": 1}, {"q": "Groups and Subjects have a many-to-many relationship -> associative table Schedule. Attributes of Schedule?", "o": ["schedule_id (PK), group_code (FK)", "schedule_id (PK), group_code (FK), subject_code (FK)", "schedule_id (PK), group_name (FK), subject_name (FK)", "schedule_id (PK), subject_name (FK)"], "a": 1}, {"q": "One customer can make many orders, and one order can be made by only one customer.", "o": ["M-to-M", "1-to-M", "None of the given", "1-to-1"], "a": 1}, {"q": "One student can be enrolled only in one group, and one group contains many students.", "o": ["None of the given", "1-to-1", "1-to-M", "M-to-M"], "a": 2}, {"q": "A student belongs to one group, a group might have 10 to 20 students. Some students unassigned. Relationship?", "o": ["1..1 (groups) : 10..20 (students)", "0..1 (groups) : 10..20 (students)", "0..1 (students) : 10..20 (groups)", "1..1 (students) : 10..20 (groups)"], "a": 2}];
+const SQL_TASKS = [{"id": "№ 31 (NOT NULL)", "block": "CREATE", "prompt": "Complete the code to create Departments (dep_id PK, name NOT NULL): CREATE TABLE Departments( dep_id int PRIMARY KEY, name varchar(10) ___ );", "sql": "CREATE TABLE Departments (\n  dep_id INT PRIMARY KEY,\n  name VARCHAR(10) NOT NULL\n);", "note": "Ограничение NOT NULL запрещает пустые значения в столбце name."}, {"id": "№ 32 (CREATE)", "block": "CREATE", "prompt": "Complete the code to create Courses (course_id PK, name): ___ ( course_id int PRIMARY KEY, name varchar(10));", "sql": "CREATE TABLE Courses (\n  course_id INT PRIMARY KEY,\n  name VARCHAR(10)\n);", "note": "Для создания таблицы используется конструкция CREATE TABLE."}, {"id": "№ 35 (Teachers NOT NULL)", "block": "CREATE", "prompt": "Complete the code to create Teachers (teach_id PK, lastname NOT NULL): CREATE TABLE Teachers( teach_id int PRIMARY KEY, lastname varchar(10) ___ );", "sql": "CREATE TABLE Teachers (\n  teach_id INT PRIMARY KEY,\n  lastname VARCHAR(10) NOT NULL\n);", "note": "Добавляем NOT NULL после типа данных столбца lastname."}, {"id": "UNIQUE constraint", "block": "CREATE", "prompt": "Complete the code to create Departments with UNIQUE on name: CREATE TABLE Departments( dep_id int PRIMARY KEY, name varchar(10) ___ )", "sql": "CREATE TABLE Departments (\n  dep_id INT PRIMARY KEY,\n  name VARCHAR(10) UNIQUE\n);", "note": "UNIQUE гарантирует уникальность значений в столбце."}, {"id": "PK constraint", "block": "CREATE", "prompt": "Complete the code: CREATE TABLE Subjects( subj_id int, name varchar(10), ___ (subj_id));", "sql": "CREATE TABLE Subjects (\n  subj_id INT,\n  name VARCHAR(10),\n  PRIMARY KEY (subj_id)\n);", "note": "Табличное объявление первичного ключа через PRIMARY KEY (subj_id)."}, {"id": "№ 36 (projects + UNIQUE)", "block": "CREATE", "prompt": "Create 'projects' (id serial PK, name text, start_date date), then add a unique constraint on 'name'.", "sql": "CREATE TABLE projects (\n  id SERIAL PRIMARY KEY,\n  name TEXT,\n  start_date DATE\n);\nALTER TABLE projects ADD CONSTRAINT uq_projects_name UNIQUE (name);", "note": "В PostgreSQL SERIAL создаёт автоинкрементный целочисленный PK; уникальность добавляется через ALTER TABLE ... ADD CONSTRAINT ... UNIQUE."}, {"id": "№ 38 (salaries)", "block": "CREATE", "prompt": "Create 'salaries' (employee_id int PK FK->employees, salary numeric, effective_date date) with one salary entry per employee per effective date.", "sql": "CREATE TABLE salaries (\n  employee_id INT REFERENCES employees(id),\n  salary NUMERIC,\n  effective_date DATE,\n  PRIMARY KEY (employee_id, effective_date)\n);", "note": "Составной первичный ключ (employee_id, effective_date) одновременно задаёт уникальность пары и ограничивает одну запись на дату."}, {"id": "company_db", "block": "CREATE", "prompt": "Create a new database named 'company_db'.", "sql": "CREATE DATABASE company_db;", "note": "Базовая DDL-команда создания базы данных."}, {"id": "№ 34 (ALTER ADD)", "block": "ALTER / DROP", "prompt": "Add column 'room int' to 'Schedule': ALTER TABLE Schedule ___ room int;", "sql": "ALTER TABLE Schedule ADD COLUMN room INT;", "note": "В SQL для добавления столбца используется ADD COLUMN (или сокращённо ADD)."}, {"id": "Courses ADD", "block": "ALTER / DROP", "prompt": "Add column 'credits int' to 'Courses': ALTER TABLE Courses ___ credits int;", "sql": "ALTER TABLE Courses ADD COLUMN credits INT;", "note": "Добавление столбца credits в таблицу Courses."}, {"id": "№ 33 (ALTER DROP)", "block": "ALTER / DROP", "prompt": "Drop column 'date_of_birth' from 'Teachers': ALTER TABLE ___ date_of_birth;", "sql": "ALTER TABLE Teachers DROP COLUMN date_of_birth;", "note": "Удаление столбца через ALTER TABLE <таблица> DROP COLUMN <столбец>."}, {"id": "Courses DROP", "block": "ALTER / DROP", "prompt": "Drop column 'credits' from 'Courses': ALTER TABLE Courses ___ credits;", "sql": "ALTER TABLE Courses DROP COLUMN credits;", "note": "Удаление столбца credits из Courses."}, {"id": "Subjects DROP", "block": "ALTER / DROP", "prompt": "Drop column 'name' from 'Subjects': ALTER TABLE Subjects ___ name;", "sql": "ALTER TABLE Subjects DROP COLUMN name;", "note": "Удаление столбца name из Subjects."}, {"id": "№ 35 (DROP TABLE)", "block": "ALTER / DROP", "prompt": "Drop table 'Grades': ___ Grades;", "sql": "DROP TABLE Grades;", "note": "DROP TABLE полностью удаляет таблицу и её данные."}, {"id": "№ 39 (ADD FK)", "block": "ALTER / DROP", "prompt": "Add a foreign key constraint to 'employees' referencing 'departments'.", "sql": "ALTER TABLE employees\nADD CONSTRAINT fk_employees_department\nFOREIGN KEY (department_id) REFERENCES departments(id);", "note": "Предполагается наличие столбца department_id в employees и id в departments."}, {"id": "№ 37 (INSERT)", "block": "INSERT", "prompt": "Insert three rows into the 'employees' table.", "sql": "INSERT INTO employees (id, name, hire_date)\nVALUES\n  (1, 'Alice', '2021-05-10'),\n  (2, 'Bob', '2022-03-15'),\n  (3, 'Charlie', '2023-09-01');", "note": "Многострочный INSERT позволяет добавить несколько записей одним запросом."}, {"id": "Subjects UPDATE", "block": "UPDATE / DELETE", "prompt": "Complete: ___ SET credits = credits+1; (table Subjects)", "sql": "UPDATE Subjects\nSET credits = credits + 1;", "note": "Увеличение значения столбца credits на 1 для всех строк."}, {"id": "Groups DELETE", "block": "UPDATE / DELETE", "prompt": "Complete: DELETE FROM Groups ___ group_id=1;", "sql": "DELETE FROM Groups WHERE group_id = 1;", "note": "Удаление конкретной строки по первичному ключу."}, {"id": "Faculties DELETE", "block": "UPDATE / DELETE", "prompt": "Complete: DELETE FROM Faculties ___ facult_id =1;", "sql": "DELETE FROM Faculties WHERE facult_id = 1;", "note": "Фильтрация удаляемых строк через WHERE."}, {"id": "Faculties DELETE ALL", "block": "UPDATE / DELETE", "prompt": "Complete: DELETE ___; (all rows from Faculties)", "sql": "DELETE FROM Faculties;", "note": "Без WHERE удаляются все строки таблицы."}, {"id": "Bob DELETE", "block": "UPDATE / DELETE", "prompt": "Delete the employee named 'Bob' from the employees table.", "sql": "DELETE FROM employees WHERE name = 'Bob';", "note": "Удаление по условию равенства имени."}, {"id": "№ 34 (DELETE max rows)", "block": "UPDATE / DELETE", "prompt": "Max rows deleted by DELETE FROM Subjects WHERE subject_id = 1; (PK)?", "sql": "1", "note": "Так как subject_id — первичный ключ (PK), удалится не более 1 строки."}, {"id": "№ 38 (SELECT hire_date)", "block": "SELECT / JOIN", "prompt": "Select all employees who were hired before '2022-01-01'.", "sql": "SELECT *\nFROM employees\nWHERE hire_date < '2022-01-01';", "note": "Сравнение дат в формате ISO (YYYY-MM-DD)."}, {"id": "№ 39 (INNER JOIN)", "block": "SELECT / JOIN", "prompt": "Perform an inner join between 'employees' and 'departments' to get employee names and department names.", "sql": "SELECT e.name AS employee_name, d.name AS department_name\nFROM employees e\nINNER JOIN departments d ON e.department_id = d.id;", "note": "INNER JOIN возвращает только совпадающие пары записей."}, {"id": "№ 40 (TOP project)", "block": "SELECT / JOIN", "prompt": "Find the name of the project with the most employees assigned.", "sql": "-- Предположение: есть связующая таблица employee_projects(employee_id, project_id)\nSELECT p.name\nFROM projects p\nJOIN employee_projects ep ON p.id = ep.project_id\nGROUP BY p.id, p.name\nORDER BY COUNT(ep.employee_id) DESC\nLIMIT 1;", "note": "В сборнике промежуточная таблица не описана явно, поэтому запрос опирается на предположение о таблице employee_projects."}];
+const KEY = 'db-quiz-sql-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let state={sec:'quiz',qmix:false,amix:false,cur:0,order:MCQ.map((_,i)=>i),perm:{},ans:{},checked:{},sqlBlock:'ALL',sqlCur:0,sqlDraft:{},sqlReveal:{}};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.order&&r.order.length===MCQ.length)state={...state,...r};}catch(e){}
+MCQ.forEach((_,i)=>{if(!state.perm[i])state.perm[i]=MCQ[i].o.map((_,k)=>k);});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+
+function rebuildQuiz(){
+  state.order=state.qmix?shuffle(MCQ.map((_,i)=>i)):MCQ.map((_,i)=>i);
+  MCQ.forEach((q,i)=>{const p=q.o.map((_,k)=>k);state.perm[i]=state.amix?shuffle(p):p;});
+  state.cur=0;state.ans={};state.checked={};save();render();
+}
+
+function filteredSql(){
+  return state.sqlBlock==='ALL'?SQL_TASKS.map((t,i)=>({...t,idx:i})):SQL_TASKS.map((t,i)=>({...t,idx:i})).filter(t=>t.block===state.sqlBlock);
+}
+
+function renderQuiz(){
+  $('quizOpts').style.display='flex';
+  $('qmix').checked=state.qmix;$('amix').checked=state.amix;
+  const total=state.order.length,id=state.order[state.cur],q=MCQ[id],chosen=state.ans[id],isChecked=!!state.checked[id];
+  let good=0,bad=0;
+  Object.keys(state.checked).forEach(k=>{if(state.ans[k]===MCQ[k].a)good++;else bad++;});
+
+  let h=`<div class="row meta"><b>Вопрос № ${id+1}</b><span>${state.cur+1} из ${total}</span></div><h2>${esc(q.q)}</h2>`;
+  state.perm[id].forEach((orig,pos)=>{
+    let c='opt',mark='';
+    if(!isChecked && chosen===orig)c+=' chosen';
+    if(isChecked){if(orig===q.a){c+=' good';mark='✓'}else if(chosen===orig){c+=' bad';mark='✗'}}
+    h+=`<button class="${c}" data-pick="${orig}">${esc('ABCD'[pos])} — ${esc(q.o[orig])}<i>${mark}</i></button>`;
+  });
+  h+=`<div class="nav2"><button data-go="${state.cur-1}" ${state.cur===0?'disabled':''}>← Назад</button><button class="primary" data-check="1">${isChecked?'Проверено':'Проверить'} </button><button data-go="${state.cur+1}" ${state.cur===total-1?'disabled':''}>Далее →</button></div>`;
+  $('art').innerHTML=h;
+
+  $('side').innerHTML=`<div class="row"><b>Проверено</b>${Object.keys(state.checked).length} / ${total}</div>
+    <progress max="${total}" value="${Object.keys(state.checked).length}"></progress>
+    <p>Верно: ${good} · Ошибок: ${bad}</p>
+    <div class="grid">${state.order.map((qid,p)=>{
+      let cls=p===state.cur?'current':'';
+      if(state.checked[qid])cls+=state.ans[qid]===MCQ[qid].a?' good':' bad';
+      else if(state.ans[qid]!==undefined)cls+=' chosen';
+      return`<button class="${cls}" data-go="${p}">${qid+1}</button>`;
+    }).join('')}</div>
+    <button class="full" data-reset="quiz">Сбросить тест</button>`;
+}
+
+function renderSql(){
+  $('quizOpts').style.display='none';
+  const blocks=['ALL','CREATE','ALTER / DROP','INSERT','UPDATE / DELETE','SELECT / JOIN'];
+  const list=filteredSql();
+  const cur=Math.min(state.sqlCur,Math.max(0,list.length-1));
+  const task=list[cur];
+  const draft=state.sqlDraft[task.idx]||'';
+  const shown=!!state.sqlReveal[task.idx];
+
+  $('art').innerHTML=`<div class="blocks">${blocks.map(b=>`<button class="${state.sqlBlock===b?'on':''}" data-block="${esc(b)}">${b==='ALL'?'Все блоки':b}</button>`).join('')}</div>
+    <div class="row meta"><span class="pill">${esc(task.block)}</span><b>${esc(task.id)}</b><span>${cur+1} из ${list.length}</span></div>
+    <h2>${esc(task.prompt)}</h2>
+    <label for="sqlArea">Ваш SQL-запрос или ответ:</label>
+    <textarea id="sqlArea" placeholder="Введите SQL-запрос...">${esc(draft)}</textarea>
+    <div class="nav2">
+      <button data-sgo="${cur-1}" ${cur===0?'disabled':''}>← Назад</button>
+      <button class="primary" data-reveal="${task.idx}">${shown?'Скрыть эталон':'Показать эталон и объяснение'}</button>
+      <button data-sgo="${cur+1}" ${cur===list.length-1?'disabled':''}>Далее →</button>
+    </div>
+    ${shown?`<pre>${esc(task.sql)}</pre><p style="margin-top:10px">${esc(task.note)}</p>`:''}`;
+
+  $('side').innerHTML=`<div class="row"><b>Заданий в блоке</b>${list.length}</div>
+    <p>Открыто эталонов: ${Object.keys(state.sqlReveal).length} / ${SQL_TASKS.length}</p>
+    <div class="grid">${list.map((t,p)=>`<button class="${p===cur?'current':''} ${state.sqlReveal[t.idx]?'good':''}" data-sgo="${p}">${p+1}</button>`).join('')}</div>
+    <button class="full" data-reset="sql">Сбросить практику</button>`;
+
+  $('sqlArea').addEventListener('input',e=>{state.sqlDraft[task.idx]=e.target.value;save();});
+}
+
+function render(){
+  document.querySelectorAll('#sectionNav button').forEach(b=>b.classList.toggle('on',b.dataset.sec===state.sec));
+  if(state.sec==='quiz')renderQuiz();else renderSql();
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.sec){state.sec=t.dataset.sec;save();render();}
+  else if(t.dataset.pick!==undefined){const id=state.order[state.cur];state.ans[id]=+t.dataset.pick;save();render();}
+  else if(t.dataset.check){const id=state.order[state.cur];if(state.ans[id]!==undefined){state.checked[id]=1;save();render();}}
+  else if(t.dataset.go!==undefined){state.cur=+t.dataset.go;save();render();}
+  else if(t.dataset.block){state.sqlBlock=t.dataset.block;state.sqlCur=0;save();render();}
+  else if(t.dataset.sgo!==undefined){state.sqlCur=+t.dataset.sgo;save();render();}
+  else if(t.dataset.reveal!==undefined){const k=+t.dataset.reveal;state.sqlReveal[k]=!state.sqlReveal[k];save();render();}
+  else if(t.dataset.reset==='quiz'){rebuildQuiz();}
+  else if(t.dataset.reset==='sql'){state.sqlDraft={};state.sqlReveal={};save();render();}
+  else if(t.id==='keysBtn'){
+    $('list').innerHTML=
+      '<h3>Тест ('+MCQ.length+')</h3>'+MCQ.map((q,i)=>`<div class="item"><b>${i+1}.</b> ${esc(q.q)}<strong>${esc(q.o[q.a])}</strong></div>`).join('')+
+      '<h3 style="margin-top:20px">SQL ('+SQL_TASKS.length+')</h3>'+SQL_TASKS.map(t=>`<div class="item"><b>${esc(t.id)}</b><pre>${esc(t.sql)}</pre></div>`).join('');
+    $('dlg').showModal();
+  }
+  else if(t.id==='dlgClose'){$('dlg').close();}
+});
+$('qmix').addEventListener('change',e=>{state.qmix=e.target.checked;rebuildQuiz();});
+$('amix').addEventListener('change',e=>{state.amix=e.target.checked;rebuildQuiz();});
+render();
+</script></body></html>
